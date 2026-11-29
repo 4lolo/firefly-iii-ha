@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (e.g. v1.0.0)
+        required: true
+        type: string
 
 permissions: {}
 
@@ -16,37 +22,52 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify config.yaml version matches tag
+      - name: Sync version in config.yaml and build release archive
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          expected="${TAG#v}"
-          actual=$(grep '^version:' config.yaml | sed -E 's/version:[[:space:]]*"?([^"]+)"?/\1/')
-          if [ "$actual" != "$expected" ]; then
-            echo "::error file=config.yaml::config.yaml version ($actual) does not match tag ($TAG)"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag ($TAG) must match vX.Y.Z"
             exit 1
           fi
+          version="${TAG#v}"
 
-      - name: Build release archive
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          git archive --format=zip --output=firefly-iii-ha.zip "$TAG"
+          # Stamp version from tag into config.yaml for the release archive
+          sed -i -E "s|^version:.*|version: \"${version}\"|" config.yaml
+
+          # Build clean archive from tracked files (with updated config.yaml)
+          git ls-files -z | xargs -0 zip -q "${RUNNER_TEMP}/firefly-iii-ha.zip"
+
+          # Sync config.yaml version to master so Home Assistant Add-on Store sees the update
+          git checkout -- config.yaml
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch "$remote" master
+          git checkout -B master FETCH_HEAD
+          sed -i -E "s|^version:.*|version: \"${version}\"|" config.yaml
+          if ! git diff --quiet config.yaml; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add config.yaml
+            git commit -m "chore: set addon version to ${version}"
+            git push "$remote" HEAD:master
+          fi
 
       - name: Create or update GitHub release
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" firefly-iii-ha.zip --clobber
+            gh release upload "$TAG" "${RUNNER_TEMP}/firefly-iii-ha.zip" --clobber
           else
-            gh release create "$TAG" firefly-iii-ha.zip \
+            gh release create "$TAG" "${RUNNER_TEMP}/firefly-iii-ha.zip" \
               --title "Firefly III Add-on ${TAG}" \
               --generate-notes
           fi

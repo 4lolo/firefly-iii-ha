@@ -64,8 +64,7 @@ All configuration is stored in `/data/options.json` by Home Assistant. The add-o
 
 ## Releases
 - Releases are triggered manually when a version tag matching `vX.Y.Z` is pushed (or created alongside a GitHub Release).
-  - Update `version` in `config.yaml` and `CHANGELOG.md` first, then push tag `vX.Y.Z` (or create the release in GitHub).
-  - The workflow verifies `config.yaml` matches the tag and publishes `firefly-iii-ha.zip` to the GitHub Release.
+  - The workflow takes the version directly from the tag, updates `version` in `config.yaml`, and publishes `firefly-iii-ha.zip` to the GitHub Release.
 - When hosting this add-on repository, point the add-on store entry to the latest GitHub release archive.
   - Example: `https://github.com/4lolo/firefly-iii-ha/releases/latest/download/firefly-iii-ha.zip`
 
