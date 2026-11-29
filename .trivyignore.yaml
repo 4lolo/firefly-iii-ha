@@ -1,0 +1,9 @@
+misconfigurations:
+  - id: AVD-DS-0002
+    paths:
+      - Dockerfile
+    statement: "Home Assistant add-on startup requires root for /data permissions (matches .hadolint.yaml DL3002)."
+  - id: AVD-DS-0017
+    paths:
+      - Dockerfile
+    statement: "Chained apt-get update && apt-get upgrade in a single RUN layer applies upstream Debian security patches to the pinned base image."

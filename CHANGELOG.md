@@ -1,24 +1,9 @@
 ## 0.0.9 - 2026-11-29
 
-- chore: update changelog for 0.0.8
-- feat: upgrade Firefly III to 6.7.9 and fix ingress navigation
-- chore: update changelog for 0.0.7
-- fix: allow default mail sender and clean up Linux test data
-- chore: update changelog for 0.0.6
-- fix: honor database, SMTP and application key options
-- chore: update changelog for 0.0.5
-- feat: expose Firefly III on http://<home-assistant-host>:8080 for direct API access
-- chore: update changelog for 0.0.4
-- Dev (#15)
-- chore: update changelog for 0.0.3
-- chore(deps): ensure target-branch is set for docker and github-actions updates
-- chore: update changelog for 0.0.2
-- chore(deps): Bump ludeeus/action-shellcheck from 1.1.0 to 2.0.0 (#8)
-- chore(deps): Bump DavidAnson/markdownlint-cli2-action from 15 to 20 (#7)
-- chore(deps): Bump actions/checkout from 4 to 5 (#6)
-- chore: update changelog for 0.0.1
-- feat: Add Firefly III Home Assistant add-on
-- Add initial files for Firefly III Home Assistant add-on
+- Update Firefly III to 6.7.14 (digest-pinned) with Debian OS security updates.
+- Pin GitHub Actions, runners, and schemas to immutable SHAs / fixed versions and add security workflow.
+- Harden runtime: run PHP server as `www-data`, restrict `TRUSTED_PROXIES` and Ingress headers, lock `.env` permissions, and disable direct port `8080` by default.
+- Replace auto-release workflow with manual tag-triggered release workflow.
 
 ## 0.0.8 - 2026-11-10
 

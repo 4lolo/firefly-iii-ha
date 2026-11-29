@@ -2,9 +2,11 @@ version: 2
 updates:
   - package-ecosystem: "docker"
     directory: "/"
-    target-branch: "dev"
+    target-branch: "master"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -13,9 +15,11 @@ updates:
       - "dependencies"
   - package-ecosystem: "github-actions"
     directory: "/"
-    target-branch: "dev"
+    target-branch: "master"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore"
       include: "scope"
